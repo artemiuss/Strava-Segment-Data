@@ -1,32 +1,79 @@
+const API_DELAY_MS = 1000;
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (changeInfo.status === 'complete' && tab.url && tab.url.includes('https://www.strava.com/segments/')) {
-    // Extract the segment ID from the URL
-    const segmentId = tab.url.match(/\/segments\/(\d+)/)[1];
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
-    // Construct the URL for fetching the segment history
-    const historyUrl = `https://www.strava.com/athlete/segments/${segmentId}/history`;
+function sendProgress(tabId, text, percent) {
+  chrome.tabs.sendMessage(tabId, {
+    type: 'SEGMENT_INFO_PROGRESS',
+    text,
+    percent
+  });
+}
 
-    // Fetch the segment history data
-    fetch(historyUrl)
-      .then(response => response.json())
-      .then(data => {
-        // Extract the required values from the segment node
-        const segment = data.segment || {};
-        const createdAt = segment.created_at || "Unknown";
-        const createdById = segment.created_by_id || "Unknown";
+async function fetchWithDelay(url) {
+  await delay(API_DELAY_MS);
+  return fetch(url);
+}
 
-        // Fetch the athlete details using the created_by_id
-        const athleteUrl = `https://www.strava.com/athletes/${createdById}`;
-        return fetch(athleteUrl)
-          .then(athleteResponse => athleteResponse.text())
-          .then(athleteHtml => {
-            // Send the raw athlete HTML, createdAt, and createdById to the content script
-            chrome.tabs.sendMessage(tabId, { createdAt, createdById, athleteHtml });
-          });
-      })
-      .catch(error => {
-        console.error('Error fetching segment or athlete data:', error);
-      });
+async function loadSegmentInfo(tabId, segmentId) {
+  const historyUrl = `https://www.strava.com/athlete/segments/${segmentId}/history`;
+
+  sendProgress(tabId, 'Waiting before segment API request...', 15);
+  const historyResponse = await fetchWithDelay(historyUrl);
+  if (!historyResponse.ok) {
+    throw new Error(`Segment API request failed: ${historyResponse.status}`);
   }
+
+  sendProgress(tabId, 'Reading segment data...', 45);
+  const data = await historyResponse.json();
+  const segment = data.segment || {};
+  const createdAt = segment.created_at || 'Unknown';
+  const createdById = segment.created_by_id || 'Unknown';
+
+  const athleteUrl = `https://www.strava.com/athletes/${createdById}`;
+  sendProgress(tabId, 'Waiting before athlete API request...', 65);
+  const athleteResponse = await fetchWithDelay(athleteUrl);
+  if (!athleteResponse.ok) {
+    throw new Error(`Athlete API request failed: ${athleteResponse.status}`);
+  }
+
+  sendProgress(tabId, 'Reading athlete data...', 85);
+  const athleteHtml = await athleteResponse.text();
+
+  chrome.tabs.sendMessage(tabId, {
+    type: 'SEGMENT_INFO_LOADED',
+    createdAt,
+    createdById,
+    athleteHtml
+  });
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type !== 'LOAD_SEGMENT_INFO') {
+    return false;
+  }
+
+  const tabId = sender.tab?.id;
+  if (!tabId) {
+    sendResponse({ ok: false, error: 'Cannot determine active tab.' });
+    return false;
+  }
+
+  loadSegmentInfo(tabId, message.segmentId)
+    .then(() => sendResponse({ ok: true }))
+    .catch(error => {
+      console.error('Error fetching segment or athlete data:', error);
+      chrome.tabs.sendMessage(tabId, {
+        type: 'SEGMENT_INFO_ERROR',
+        error: error.message || 'Error fetching segment or athlete data.'
+      });
+      sendResponse({
+        ok: false,
+        error: error.message || 'Error fetching segment or athlete data.'
+      });
+    });
+
+  return true;
 });
