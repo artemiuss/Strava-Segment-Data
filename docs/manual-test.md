@@ -4,11 +4,11 @@ The automated tests replay Strava's responses as they are expected to look. Only
 
 ## Set up
 
-1. Build and extract the release. In the folder where you keep the extension, replace the files with the new ones:
+1. Build the release and extract it into the folder Chrome loads the extension from. On WSL with Chrome on Windows, use a Windows folder, for example under `/mnt/c/Users/<you>/`:
 
    ```sh
    npm ci && npm run package
-   unzip -o dist/strava-segment-data-1.3.0.zip -d ~/strava-segment-data
+   unzip -o dist/strava-segment-data-1.3.0.zip -d /mnt/c/Users/<you>/strava-segment-data
    ```
 
 2. Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked** and choose the extracted folder. If 1.2.1 is installed from another folder, turn it off so that only one card appears.
