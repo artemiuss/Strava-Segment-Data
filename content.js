@@ -118,6 +118,8 @@
     small { display: block; margin-bottom: 2px; color: var(--muted); font-size: 11px;
       font-weight: 650; letter-spacing: 1px; text-transform: uppercase; }
     strong { display: block; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+    /* Inline, so a right-to-left name keeps the card's alignment. */
+    #name { display: inline; }
     .meta { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; }
     #creator[href]:hover strong { text-decoration: underline; text-underline-offset: 3px; }
     #creator .external { color: var(--link); }
@@ -140,6 +142,7 @@
     #action[data-icon="copy"] .copy, #action[data-icon="check"] .check,
     #action[data-icon="retry"] .retry { display: block; }
     [aria-disabled="true"] { opacity: .55; }
+    #action.primary[aria-disabled="true"] { color: var(--muted); background: var(--chip); opacity: 1; }
     .clip { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -150,6 +153,7 @@
       header { border-bottom: 1px solid CanvasText; }
       .skeleton .badge, .bar { background: GrayText; }
       :focus-visible, #open:focus-visible, header :focus-visible { outline-color: Highlight; }
+      .mark g { fill: CanvasText; }
     }`;
 
   // Only static UI and extension strings go into this template. Strava data is inserted as text.
@@ -178,7 +182,7 @@
           </div>
           <div id="details" hidden>
             <a id="creator" class="row item" target="_blank" rel="noopener noreferrer">
-              <span class="badge" id="avatar" aria-hidden="true"><span id="initials"></span>${icon(paths.person, 'person')}</span>
+              <span class="badge" id="avatar" aria-hidden="true"><span id="initials" dir="auto"></span>${icon(paths.person, 'person')}</span>
               <span class="text"><small>${text('createdBy')}</small><strong id="name" dir="auto"></strong></span>
               <span class="external">${icon(paths.external)}</span><span class="sr">(${text('newTab')})</span>
             </a>

@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- A neutral stand-in for a segment page, used only for store screenshots. All data is fictional. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ridgeview Climb</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 system-ui, sans-serif; color: #1f2a37; background: #f4f6f9; }
+    .top { display: flex; align-items: center; gap: 18px; height: 46px; padding: 0 22px;
+      background: #fff; border-bottom: 1px solid #e2e7ee; }
+    .logo { width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, #7aa2f7, #3d6fd8); }
+    .nav { color: #677589; font-size: 13px; }
+    .nav.on { color: #1f2a37; font-weight: 600; }
+    main { padding: 18px 22px; }
+    .crumb { color: #7a879a; font-size: 12px; }
+    h1 { margin: 2px 0 2px; font-size: 24px; letter-spacing: -.2px; }
+    .stats { display: flex; gap: 26px; margin: 12px 0 16px; }
+    .stats b { display: block; font-size: 18px; }
+    .stats span { color: #7a879a; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; }
+    .map { position: relative; height: 196px; overflow: hidden; border-radius: 12px;
+      background: #e7eee4; border: 1px solid #dde5da; }
+    .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo"></div>
+    <span class="nav">Dashboard</span><span class="nav on">Segments</span><span class="nav">Routes</span>
+  </div>
+  <main>
+    <div class="crumb">Segments › Ride</div>
+    <h1>Ridgeview Climb</h1>
+    <div class="stats">
+      <div><span>Distance</span><b>2.41 km</b></div>
+      <div><span>Avg grade</span><b>6.1%</b></div>
+    </div>
+    <div class="map">
+      <svg viewBox="0 0 600 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#d3dfcf" stroke-width="1.4">
+          <path d="M-20 200C80 170 120 210 220 180S380 120 470 140 600 90 640 100"/>
+          <path d="M-20 160C70 130 140 170 230 140S370 80 460 100 590 50 640 60"/>
+          <path d="M-20 120C60 95 150 130 240 100S360 40 450 60 580 10 640 20"/>
+          <path d="M-20 80C80 55 160 90 250 60S350 0 440 20"/>
+        </g>
+        <path d="M40 200C90 190 110 150 160 145S230 170 270 130 330 70 380 75 450 40 520 30"
+          fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+        <path d="M40 200C90 190 110 150 160 145S230 170 270 130 330 70 380 75 450 40 520 30"
+          fill="none" stroke="#3d6fd8" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="40" cy="200" r="7" fill="#2e9e5b" stroke="#fff" stroke-width="3"/>
+        <circle cx="520" cy="30" r="7" fill="#d64545" stroke="#fff" stroke-width="3"/>
+      </svg>
+    </div>
+  </main>
+</body>
+</html>
