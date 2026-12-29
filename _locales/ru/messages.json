@@ -1,0 +1,107 @@
+{
+  "extName": {
+    "message": "Strava Segment Data"
+  },
+  "extDescription": {
+    "message": "Показывает, кто и когда создал сегмент Strava, прямо на его странице. Можно скопировать сведения или открыть профиль автора."
+  },
+  "lang": {
+    "message": "ru"
+  },
+  "title": {
+    "message": "О сегменте"
+  },
+  "refresh": {
+    "message": "Обновить"
+  },
+  "collapse": {
+    "message": "Свернуть"
+  },
+  "collapseHint": {
+    "message": "Свернуть (Esc)"
+  },
+  "createdBy": {
+    "message": "Автор"
+  },
+  "createdOn": {
+    "message": "Создан"
+  },
+  "newTab": {
+    "message": "откроется в новой вкладке"
+  },
+  "athlete": {
+    "message": "Спортсмен #{id}"
+  },
+  "unavailable": {
+    "message": "Нет данных"
+  },
+  "loadingSegment": {
+    "message": "Загрузка сегмента…"
+  },
+  "loadingCreator": {
+    "message": "Загрузка автора…"
+  },
+  "loaded": {
+    "message": "Сведения о сегменте загружены."
+  },
+  "copy": {
+    "message": "Скопировать сведения"
+  },
+  "copied": {
+    "message": "Скопировано"
+  },
+  "copiedLong": {
+    "message": "Сведения скопированы в буфер обмена."
+  },
+  "copyFailed": {
+    "message": "Не удалось скопировать"
+  },
+  "copyFailedLong": {
+    "message": "Не удалось скопировать: браузер запретил доступ к буферу обмена."
+  },
+  "tryAgain": {
+    "message": "Повторить"
+  },
+  "waitFor": {
+    "message": "Повторить можно через {time}."
+  },
+  "previous": {
+    "message": "Показаны прежние сведения."
+  },
+  "signin": {
+    "message": "Войдите в Strava и повторите попытку."
+  },
+  "html": {
+    "message": "Проверьте, что вы вошли в Strava, и повторите попытку."
+  },
+  "private": {
+    "message": "Сегмент закрыт или недоступен."
+  },
+  "rate": {
+    "message": "Слишком много запросов к Strava."
+  },
+  "server": {
+    "message": "Strava не смогла загрузить сегмент. Повторите попытку позже."
+  },
+  "timeout": {
+    "message": "Strava слишком долго не отвечает."
+  },
+  "network": {
+    "message": "Проверьте подключение к интернету и повторите попытку."
+  },
+  "format": {
+    "message": "Не удалось прочитать данные сегмента."
+  },
+  "empty": {
+    "message": "Strava не сообщила ни автора, ни дату создания сегмента."
+  },
+  "profileRate": {
+    "message": "Имя автора не загружено: слишком много запросов."
+  },
+  "profileFailed": {
+    "message": "Имя автора не загрузилось. Нажмите «Обновить» позже."
+  },
+  "profileStale": {
+    "message": "Не удалось обновить имя автора. Показано прежнее."
+  }
+}

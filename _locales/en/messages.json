@@ -1,0 +1,114 @@
+{
+  "extName": {
+    "message": "Strava Segment Data",
+    "description": "Extension name. Keep the original name."
+  },
+  "extDescription": {
+    "message": "See who created a Strava segment and when, directly on its page. Copy the details or open the creator's profile.",
+    "description": "Store summary. At most 132 characters."
+  },
+  "lang": {
+    "message": "en",
+    "description": "BCP 47 code of this translation."
+  },
+  "title": {
+    "message": "Segment info",
+    "description": "Button and card title."
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "collapse": {
+    "message": "Collapse"
+  },
+  "collapseHint": {
+    "message": "Collapse (Esc)"
+  },
+  "createdBy": {
+    "message": "Created by"
+  },
+  "createdOn": {
+    "message": "Created on"
+  },
+  "newTab": {
+    "message": "opens in a new tab",
+    "description": "Screen reader hint after the creator link."
+  },
+  "athlete": {
+    "message": "Athlete #{id}",
+    "description": "Shown when only the creator's numeric ID is known. Keep {id}."
+  },
+  "unavailable": {
+    "message": "Unavailable"
+  },
+  "loadingSegment": {
+    "message": "Loading segment…"
+  },
+  "loadingCreator": {
+    "message": "Loading creator…"
+  },
+  "loaded": {
+    "message": "Segment info loaded."
+  },
+  "copy": {
+    "message": "Copy details"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "copiedLong": {
+    "message": "Details copied to the clipboard."
+  },
+  "copyFailed": {
+    "message": "Couldn't copy"
+  },
+  "copyFailedLong": {
+    "message": "Couldn't copy. The browser blocked clipboard access."
+  },
+  "tryAgain": {
+    "message": "Try again"
+  },
+  "waitFor": {
+    "message": "Try again in {time}.",
+    "description": "Countdown after Strava limits requests. {time} looks like 0:42."
+  },
+  "previous": {
+    "message": "Showing the previous details."
+  },
+  "signin": {
+    "message": "Sign in to Strava, then try again."
+  },
+  "html": {
+    "message": "Check that you're signed in to Strava, then try again."
+  },
+  "private": {
+    "message": "This segment is private or unavailable."
+  },
+  "rate": {
+    "message": "Too many requests to Strava."
+  },
+  "server": {
+    "message": "Strava could not load this segment. Try again later."
+  },
+  "timeout": {
+    "message": "Strava took too long to respond."
+  },
+  "network": {
+    "message": "Check your connection and try again."
+  },
+  "format": {
+    "message": "Could not read the segment data."
+  },
+  "empty": {
+    "message": "Strava returned no creator or creation date for this segment."
+  },
+  "profileRate": {
+    "message": "Couldn't load the creator's name: too many requests."
+  },
+  "profileFailed": {
+    "message": "Couldn't load the creator's name. Try Refresh later."
+  },
+  "profileStale": {
+    "message": "Couldn't refresh the creator's name. Showing the previous one."
+  }
+}

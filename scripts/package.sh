@@ -10,7 +10,7 @@ fi
 
 mkdir -p "$out"
 name="strava-segment-data-$version.zip"
-files=(manifest.json data.js content.js icons/{16,32,48,128}.png)
+files=(manifest.json data.js content.js icons/{16,32,48,128}.png _locales/{en,ru}/messages.json)
 # Write a fresh archive with the manifest at its root. Never update an old ZIP in place.
 zip -X -q -MM - "${files[@]}" > "$out/$name"
 (
