@@ -1,0 +1,29 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --no-shell chromium
+      - name: Build and extract extension
+        run: |
+          npm run package
+          unzip -q dist/*.zip -d "$RUNNER_TEMP/extension"
+      - name: Test the packaged extension in Chromium
+        run: EXTENSION_PATH="$RUNNER_TEMP/extension" npm test

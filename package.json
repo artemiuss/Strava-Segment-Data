@@ -1,0 +1,12 @@
+{
+  "name": "strava-segment-data",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "package": "bash scripts/package.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
