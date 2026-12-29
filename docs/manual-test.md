@@ -30,7 +30,7 @@ The script loads when Chrome opens a `/segments/<id>` page. If Strava switches t
 
 ## 2. Response format
 
-On any segment page, paste this into the DevTools console. Chrome may ask you to type `allow pasting` first. The snippet sends the same two requests as the extension. It prints only field names, formats and yes/no answers, so the result is safe to share. Copy the table into your report.
+On any segment page, paste this into the DevTools console. Chrome may ask you to type `allow pasting` first. The snippet sends the same two requests as the extension. It prints only status codes, field names, formats and yes/no answers, plus an error message if a request fails, so the result is safe to share. Copy the table into your report.
 
 ```js
 (async () => {
@@ -38,36 +38,42 @@ On any segment page, paste this into the DevTools console. Chrome may ask you to
   const keys = v => v && typeof v === 'object' ? Object.keys(v).sort().join(', ') : String(v);
   const get = (path, type) => fetch(path, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store',
     headers: { Accept: type } });
+  const status = response => response.type === 'opaqueredirect' ? 'redirect' : response.status;
   const id = location.pathname.match(/^\/segments\/(\d+)/)?.[1];
   const out = {};
-  const history = await get(`/athlete/segments/${id}/history`, 'application/json');
-  out.historyStatus = history.type === 'opaqueredirect' ? 'redirect' : history.status;
-  out.historyType = history.headers.get('content-type');
-  const data = await history.json().catch(() => null);
-  out.payloadKeys = keys(data);
-  out.segmentKeys = keys(data?.segment);
-  out.createdAt = shape(data?.segment?.created_at);
-  out.createdById = typeof data?.segment?.created_by_id;
-  out.nameFields = [...new Set(JSON.stringify(data ?? {}).match(/"\w*(name|athlete)\w*":/gi) ?? [])].join(' ') || 'none';
-  const athlete = data?.segment?.created_by_id;
-  if (athlete) {
-    await new Promise(done => setTimeout(done, 1000));
-    let page = await get(`/athletes/${athlete}`, 'text/html');
-    out.profileStatus = page.type === 'opaqueredirect' ? 'redirect' : page.status;
-    if (page.type === 'opaqueredirect') {
-      page = await get(`/pros/${athlete}`, 'text/html');
-      out.proStatus = page.type === 'opaqueredirect' ? 'redirect' : page.status;
+  try {
+    const history = await get(`/athlete/segments/${id}/history`, 'application/json');
+    out.historyStatus = status(history);
+    out.historyType = history.headers.get('content-type');
+    const data = await history.json().catch(() => null);
+    out.payloadKeys = keys(data);
+    out.segmentKeys = keys(data?.segment);
+    out.createdAt = shape(data?.segment?.created_at);
+    out.createdById = typeof data?.segment?.created_by_id;
+    out.nameFields = [...new Set(JSON.stringify(data ?? {}).match(/"\w*(name|athlete)\w*":/gi) ?? [])].join(' ') || 'none';
+    const athlete = data?.segment?.created_by_id;
+    if (athlete) {
+      await new Promise(done => setTimeout(done, 1000));
+      let page = await get(`/athletes/${athlete}`, 'text/html');
+      out.profileStatus = status(page);
+      if (page.type === 'opaqueredirect') {
+        page = await get(`/pros/${athlete}`, 'text/html');
+        out.proStatus = status(page);
+      }
+      if (page.ok) {
+        const doc = new DOMParser().parseFromString(await page.text(), 'text/html');
+        const next = (() => { try { return JSON.parse(doc.getElementById('__NEXT_DATA__')?.textContent); } catch { return null; } })();
+        out.classicName = Boolean(doc.querySelector('h1.athlete-name, h1[data-testid="athlete-name"]'));
+        out.schemaPerson = [...doc.querySelectorAll('script[type="application/ld+json"]')].some(s => /"Person"/.test(s.textContent));
+        out.nextAthlete = keys(next?.props?.pageProps?.athlete);
+        out.ogImageIsPhoto = /\/pictures\/athletes\//.test(doc.querySelector('meta[property="og:image"]')?.content ?? '');
+      }
     }
-    if (page.ok) {
-      const doc = new DOMParser().parseFromString(await page.text(), 'text/html');
-      const next = (() => { try { return JSON.parse(doc.getElementById('__NEXT_DATA__')?.textContent); } catch { return null; } })();
-      out.classicName = Boolean(doc.querySelector('h1.athlete-name, h1[data-testid="athlete-name"]'));
-      out.schemaPerson = [...doc.querySelectorAll('script[type="application/ld+json"]')].some(s => /"Person"/.test(s.textContent));
-      out.nextAthlete = keys(next?.props?.pageProps?.athlete);
-      out.ogImageIsPhoto = /\/pictures\/athletes\//.test(doc.querySelector('meta[property="og:image"]')?.content ?? '');
-    }
+  } catch (error) {
+    out.error = error.name + ': ' + error.message;
+  } finally {
+    console.table(out);
   }
-  console.table(out);
 })();
 ```
 
@@ -81,6 +87,7 @@ What the results mean:
 | `nameFields` | Field names only, such as the segment's own `"name":` | A field such as `"created_by_name":` could make the profile request unnecessary. |
 | `profileStatus` | `200` | `redirect`: the creator may be a pro athlete. The snippet then tries `/pros/…` and adds `proStatus`. With `proStatus` `200` and a name found below, pro creators work. |
 | `classicName`, `schemaPerson`, `nextAthlete` | At least one is `true` or lists fields | All `false` or `undefined`: names will show as *Athlete #…*. |
+| `error` | Absent | The snippet stopped early. Report the message. |
 
 ## 3. Main flow
 
