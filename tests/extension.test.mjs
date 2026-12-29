@@ -341,9 +341,10 @@ test('a rate limit pauses retries for a minute, even on another segment', async 
   await button('Try again').waitFor();
   assert.match(await message(), /^Too many requests to Strava\. Try again in (1:00|0:59)\.$/);
   assert.equal(await button('Try again').getAttribute('aria-disabled'), 'true');
-  await button('Try again').click({ trial: true, force: true });
-  await button('Try again').dispatchEvent('click');
+  // A real click on the paused button must not send anything.
+  await button('Try again').click({ force: true });
   await page.locator('#message').getByText(/Try again in 0:5\d\./).waitFor();
+  assert.deepEqual(requests, [historyPath]);
   await page.evaluate(() => history.pushState({}, '', '/segments/456'));
   await open();
   await page.locator('#message').getByText(/^Too many requests/).waitFor();
