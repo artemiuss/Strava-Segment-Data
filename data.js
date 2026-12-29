@@ -1,5 +1,7 @@
 // Both requests stay on the current Strava origin and use the browser's session.
 const segmentData = (() => {
+  class AccessError extends Error {}
+
   const numericId = value => {
     if (Number.isSafeInteger(value)) value = String(value);
     return typeof value === 'string' && /^[1-9]\d*$/.test(value) ? value : null;
@@ -11,6 +13,10 @@ const segmentData = (() => {
 
   function timestamp(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return null;
+    // JavaScript normalizes dates such as February 31 into the next month.
+    const calendar = value.slice(0, 10);
+    const midnight = new Date(calendar + 'T00:00:00Z');
+    if (Number.isNaN(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== calendar) return null;
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;
   }
@@ -24,16 +30,16 @@ const segmentData = (() => {
       headers: { Accept: type === 'json' ? 'application/json' : 'text/html' }
     });
     if (response.type === 'opaqueredirect' || response.status === 401) {
-      throw new Error('Sign in to Strava, then try again.');
+      throw new AccessError('Sign in to Strava, then try again.');
     }
     if (response.status === 403 || response.status === 404) {
-      throw new Error('This segment is private or unavailable.');
+      throw new AccessError('This segment is private or unavailable.');
     }
     if (response.status === 429) throw new Error('Too many requests. Wait a few minutes and try again.');
     if (!response.ok) throw new Error('Strava could not load this segment. Try again later.');
     if (type === 'text') return response.text();
     if (response.headers.get('content-type')?.includes('text/html')) {
-      throw new Error('Check that you’re signed in to Strava, then try again.');
+      throw new AccessError('Check that you’re signed in to Strava, then try again.');
     }
     return response.json();
   }
@@ -83,5 +89,5 @@ const segmentData = (() => {
     return { name, avatar };
   }
 
-  return { currentId, history, profile };
+  return { currentId, history, profile, AccessError };
 })();

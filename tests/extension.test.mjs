@@ -228,3 +228,53 @@ test('a missing profile name still leaves a usable link and copy action', async 
   await open();
   await ready();
 });
+
+test('a rate-limited refresh keeps the previous details until the next success', async t => {
+  const { page, open, ready, button } = await scenario(t, {
+    async respond(url, route, count) {
+      if (count !== 3) return;
+      await route.fulfill({ status: 429 });
+      return true;
+    }
+  });
+  await open();
+  await ready();
+  await button('Refresh').click();
+  await page.getByText(/Too many requests/).waitFor();
+  assert.equal(await page.locator('#details').isVisible(), true);
+  assert.equal(await page.locator('#date').textContent(), 'September 14, 2023');
+  assert.match(await page.getByRole('status').textContent(), /previous/i);
+  await button('Copy details').click();
+  await button('Copied!').waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Alex Rivera/);
+  await button('Refresh').click();
+  await ready();
+  assert.equal(await page.locator('#message').textContent(), '');
+});
+
+test('revoked access hides previous details and the copy button', async t => {
+  const { page, open, ready, button } = await scenario(t, {
+    segment: { created_at: record.created_at },
+    async respond(url, route, count) {
+      if (count !== 2) return;
+      await route.fulfill({ status: 403 });
+      return true;
+    }
+  });
+  await open();
+  await ready();
+  await button('Refresh').click();
+  await button('Try again').waitFor();
+  assert.equal(await page.locator('#details').isVisible(), false);
+  assert.equal(await button('Copy details').count(), 0);
+});
+
+test('an impossible calendar date is not silently shifted into another month', async t => {
+  const { page, open, ready } = await scenario(t, {
+    segment: { ...record, created_at: '2024-02-31T15:10:00Z' }
+  });
+  await open();
+  await ready();
+  assert.equal(await page.locator('#date').textContent(), 'Unavailable');
+  assert.equal(await page.locator('#name').textContent(), 'Alex Rivera');
+});

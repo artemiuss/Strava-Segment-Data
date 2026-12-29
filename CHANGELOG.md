@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Keep the previous details and copy action after a temporary refresh failure. A message identifies the displayed result as the previous one.
+- Clear the previous details when segment history requires sign-in or the segment becomes inaccessible.
+- Reject impossible calendar dates such as February 31 instead of showing a different day.
+
 ## 1.2.0
 
 First packaged GitHub release, following the unpacked extension version 1.1.

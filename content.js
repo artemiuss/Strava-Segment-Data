@@ -145,8 +145,7 @@
       if (busy) return;
       busy = true;
       clearTimeout(feedbackTimer);
-      summary = null;
-      details.hidden = refresh.hidden = action.hidden = true;
+      refresh.hidden = action.hidden = true;
       message.className = 'busy';
       message.textContent = 'Loading segment…';
       try {
@@ -163,16 +162,22 @@
         if (signal.aborted) return;
         render(data, profile);
         message.textContent = '';
-        details.hidden = refresh.hidden = false;
       } catch (error) {
         if (signal.aborted) return;
+        if (error instanceof segmentData.AccessError) {
+          summary = null;
+          get('#creator').removeAttribute('href');
+          for (const key of ['#name', '#avatar', '#date', '#time']) get(key).replaceChildren();
+        }
         if (error.name === 'TimeoutError') message.textContent = 'Strava took too long to respond.';
         else if (error instanceof SyntaxError) message.textContent = 'Could not read the segment data.';
         else if (error instanceof TypeError) message.textContent = 'Check your connection and try again.';
         else message.textContent = error.message;
+        if (summary) message.textContent += ' Showing previous details.';
       } finally {
         busy = false;
         message.className = '';
+        details.hidden = refresh.hidden = !summary;
         action.hidden = false;
         get('#action svg').style.display = summary ? '' : 'none';
         label.textContent = summary ? 'Copy details' : 'Try again';
@@ -200,19 +205,24 @@
         collapse();
       }
     });
-    refresh.onclick = () => {
+    function reload() {
       close.focus({ preventScroll: true });
       load();
-    };
+    }
+    refresh.onclick = reload;
     action.onclick = async event => {
-      if (!summary) return refresh.click();
-      if (!event.isTrusted) return;
+      if (busy || !event.isTrusted) return;
+      if (!summary) return reload();
+      const text = summary;
+      let feedback;
       try {
-        await navigator.clipboard.writeText(summary);
-        label.textContent = 'Copied!';
+        await navigator.clipboard.writeText(text);
+        feedback = 'Copied!';
       } catch {
-        label.textContent = 'Clipboard unavailable';
+        feedback = 'Clipboard unavailable';
       }
+      if (signal.aborted || busy || summary !== text) return;
+      label.textContent = feedback;
       clearTimeout(feedbackTimer);
       feedbackTimer = setTimeout(() => { label.textContent = 'Copy details'; }, 2000);
     };

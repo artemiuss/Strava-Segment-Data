@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Strava Segment Data",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minimum_chrome_version": "116",
   "description": "See who created a Strava segment and when, directly on its page. Copy the details or open the creator's profile.",
   "icons": {

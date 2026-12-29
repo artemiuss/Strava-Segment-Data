@@ -26,7 +26,7 @@ To update, replace the contents of the same folder with the new release, click *
 - Click **Segment info** to load the creator and creation time. Times use your browser’s locale and time zone.
 - Select the creator to open their profile in a new tab. If Strava only provides an athlete ID, the link still works.
 - **Copy details** copies the clean segment URL, the available creator information and the creation time with its time zone.
-- Collapse the card with the down arrow or **Esc** while it has focus. Reopening it reuses the result. Use **Refresh** to fetch new data.
+- Collapse the card with the down arrow or **Esc** while it has focus. Reopening it reuses the result. Use **Refresh** to fetch new data. If a temporary error interrupts a refresh, the card labels the previous result and keeps it available to copy.
 
 ## Privacy and limitations
 
