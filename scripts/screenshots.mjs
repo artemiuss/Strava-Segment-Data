@@ -27,6 +27,7 @@ function launch(lang, scale = 2) {
       channel: 'chromium',
       headless: true,
       args: ['--disable-extensions-except=' + extension, '--load-extension=' + extension, '--lang=' + lang],
+      env: { ...process.env, LANGUAGE: lang.replace('-', '_') },
       locale: lang,
       timezoneId: lang === 'ru' ? 'Europe/Moscow' : 'America/New_York',
       deviceScaleFactor: scale,

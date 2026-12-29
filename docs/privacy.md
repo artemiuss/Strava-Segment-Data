@@ -9,7 +9,7 @@ Strava Segment Data is a browser extension that shows who created a Strava segme
 The extension runs only on `https://www.strava.com/segments/*` pages. It does nothing until you select **Segment info**. Then it requests two pages from `www.strava.com` with your existing Strava session, as the Strava page itself would:
 
 1. The segment's history record, to read the creator's athlete ID and the creation time.
-2. The creator's profile page, to read their display name and the address of their profile photo. Strava redirects pro athletes to `/pros/<id>`, so the extension requests that page instead.
+2. The creator's profile page, to read their display name and the address of their profile photo. If Strava redirects the profile, as it does for pro athletes on its public pages, the extension requests `/pros/<id>` instead.
 
 If the creator has a profile photo, your browser then loads it from Strava's servers (`www.strava.com`, `dgalywyr863hv.cloudfront.net` or `d3nn82uaxijpm6.cloudfront.net`) without sending the page address. Photos from any other address are ignored.
 

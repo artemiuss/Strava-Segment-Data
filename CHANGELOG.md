@@ -3,10 +3,10 @@
 ## 1.3.0
 
 - Keep a known creator name and photo when a refresh can't reload the creator's profile. Previously a timeout, network error or rate limit replaced the name with *Athlete #ID* and removed it from the copied details.
-- Show the names of pro athletes. Strava redirects their profiles to `/pros/<id>`, which the card used to treat as a sign-in problem.
-- Read creator names from Strava's current profile page layout as well as the classic one.
+- Follow the redirect from `/athletes/<id>` to `/pros/<id>` that Strava's public pages use for pro athletes. A redirected profile used to show only *Athlete #ID*.
+- Also read creator names from the profile layout that Strava serves to signed-out visitors, in case signed-in pages switch to it.
 - Accept creation times with a space instead of `T`, without a time zone, or as Unix time, as version 1.1 did. Dates before 2008 or in the future show as unavailable.
-- After a rate limit, pause **Try again** and **Refresh** for as long as Strava asks, one minute by default, with a countdown. The pause also covers other segments opened in the same tab.
+- After a rate limit, pause **Try again** and **Refresh** for as long as Strava asks, one minute by default, with a countdown. Until the page reloads, the pause also applies to other segments opened in the tab.
 - Copy details through a fallback when a page blocks the Clipboard API. The copied text now includes the creation time in UTC and uses plain spaces.
 - Show the creation time with its time zone and how long ago it was. Hovering over it shows the UTC time.
 - Show the card in Russian when Chrome uses Russian.

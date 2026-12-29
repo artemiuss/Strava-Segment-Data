@@ -52,8 +52,12 @@ On any segment page, paste this into the DevTools console. Chrome may ask you to
   const athlete = data?.segment?.created_by_id;
   if (athlete) {
     await new Promise(done => setTimeout(done, 1000));
-    const page = await get(`/athletes/${athlete}`, 'text/html');
+    let page = await get(`/athletes/${athlete}`, 'text/html');
     out.profileStatus = page.type === 'opaqueredirect' ? 'redirect' : page.status;
+    if (page.type === 'opaqueredirect') {
+      page = await get(`/pros/${athlete}`, 'text/html');
+      out.proStatus = page.type === 'opaqueredirect' ? 'redirect' : page.status;
+    }
     if (page.ok) {
       const doc = new DOMParser().parseFromString(await page.text(), 'text/html');
       const next = (() => { try { return JSON.parse(doc.getElementById('__NEXT_DATA__')?.textContent); } catch { return null; } })();
@@ -75,7 +79,7 @@ What the results mean:
 | `createdAt` | `9999-99-99a99:99:99a` or similar | Any other shape: the date may show as *Unavailable*. |
 | `createdById` | `number` or `string` | `undefined`: the creator can't be shown. |
 | `nameFields` | Field names only, such as the segment's own `"name":` | A field such as `"created_by_name":` could make the profile request unnecessary. |
-| `profileStatus` | `200` | `redirect`: the creator may be a pro athlete. Check that the card still shows a name. |
+| `profileStatus` | `200` | `redirect`: the creator may be a pro athlete. The snippet then tries `/pros/…` and adds `proStatus`. With `proStatus` `200` and a name found below, pro creators work. |
 | `classicName`, `schemaPerson`, `nextAthlete` | At least one is `true` or lists fields | All `false` or `undefined`: names will show as *Athlete #…*. |
 
 ## 3. Main flow

@@ -29,12 +29,12 @@ To update, replace the contents of the same folder with the new release, select 
 - Select the creator to open their profile in a new tab. If Strava only provides an athlete ID, the link still works.
 - **Copy details** copies the clean segment URL, the creator with a profile link, and the creation time with your time zone and in UTC.
 - Collapse the card with the down arrow or **Esc** while it has focus. Reopening it reuses the result. Use **Refresh** to fetch new data. If a temporary error interrupts a refresh, the card marks the result as the previous one and keeps it available to copy.
-- If Strava limits requests, **Try again** and **Refresh** pause for as long as Strava asks, one minute by default, with a countdown. The pause covers every segment in the tab.
+- If Strava limits requests, **Try again** and **Refresh** pause for as long as Strava asks, one minute by default, with a countdown. Until the page reloads, the pause also applies to other segments opened in the tab.
 - The card follows Chrome's language (English or Russian) and your system's dark mode. It works with the keyboard, screen readers and high-contrast mode.
 
 ## Privacy and limitations
 
-The extension runs on `https://www.strava.com/segments/*` and shows the button on numeric segment pages. Selecting the button requests the segment's history and, when an athlete ID is available, the creator's profile page using your existing Strava session. Strava redirects pro athletes to `/pros/<id>`, which the extension then requests instead. Profile photos load from Strava's image servers. The extension has no analytics, background worker or storage. It writes to the clipboard only when you select **Copy details**. Read the full [privacy policy](docs/privacy.md).
+The extension runs on `https://www.strava.com/segments/*` and shows the button on numeric segment pages. Selecting the button requests the segment's history and, when an athlete ID is available, the creator's profile page using your existing Strava session. If Strava redirects the profile, as its public pages do for pro athletes, the extension requests `/pros/<id>` instead. Profile photos load from Strava's image servers. The extension has no analytics, background worker or storage. It writes to the clipboard only when you select **Copy details**. Read the full [privacy policy](docs/privacy.md).
 
 This independent project uses unofficial Strava web pages. It isn't affiliated with Strava. Changes to the site or profile visibility can limit the information shown. A missing profile leaves the creation date intact. If you see a sign-in message, sign in and retry. When something fails, the browser's developer console shows a note starting with `[Strava Segment Data]`, with the HTTP status or field names but no personal data.
 

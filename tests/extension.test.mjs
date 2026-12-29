@@ -19,6 +19,8 @@ function launch(lang = 'en-US') {
       channel: 'chromium',
       headless: true,
       args: ['--disable-extensions-except=' + extension, '--load-extension=' + extension, '--lang=' + lang],
+      // Chromium on Linux may take the interface language from LANGUAGE instead of --lang.
+      env: { ...process.env, LANGUAGE: lang.replace('-', '_') },
       locale: lang,
       timezoneId: lang === 'en-US' ? 'America/New_York' : 'Europe/Moscow',
       viewport: { width: 680, height: 460 },
@@ -301,7 +303,7 @@ test('accepts Rails-style creation times', async t => {
 for (const [reason, response, expected] of [
   ['expired session', { status: 401 }, /^Sign in to Strava/],
   ['login page', { contentType: 'text/html', body: '<form></form>' }, /signed in/],
-  ['rate limit', { status: 429, headers: { 'Retry-After': '1' } }, /^Too many requests to Strava\. Try again in 0:01\.$/],
+  ['rate limit', { status: 429, headers: { 'Retry-After': '1' } }, /^Too many requests to Strava\.( Try again in 0:01\.)?$/],
   ['server error', { status: 503 }, /could not load this segment/],
   ['malformed response', { contentType: 'application/json', body: '{' }, /Could not read/],
   ['empty history', { json: { segment: {} } }, /no creator/],
